@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Time Life Planner</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.3.4/vue.global.prod.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #eaecf7 0%, #51ffcb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea, #406ff1);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .step-container {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .step {
+            margin-bottom: 25px;
+        }
+
+        .step-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #667eea, #406ff1);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .step-content {
+            margin-left: 40px;
+        }
+
+        .form-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-group select,
+        .form-group input {
+            padding: 10px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #406ff1);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .schedule-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .day-header {
+            background: linear-gradient(135deg, #667eea, #406ff1);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .time-header {
+            background: #495057;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            width: 120px;
+            border-right: 2px solid #dee2e6;
+        }
+
+        .time-cell {
+            border: 1px solid #dee2e6;
+            width: 150px;
+            height: 60px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .time-cell:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .time-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            padding: 8px;
+            font-size: 0.9rem;
+            background: transparent;
+            resize: none;
+            outline: none;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .time-input:focus {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .current-time {
+            background: linear-gradient(135deg, #51cf66, #40c057) !important;
+            color: white;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 15px rgba(81, 207, 102, 0.5);
+        }
+
+        .current-time .time-input {
+            color: white;
+            font-weight: bold;
+        }
+
+        .current-time .time-input::placeholder {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 15px rgba(81, 207, 102, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(81, 207, 102, 0.8); }
+            100% { box-shadow: 0 0 15px rgba(81, 207, 102, 0.5); }
+        }
+
+
+
+        .current-time-info {
+            text-align: center;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .form-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .schedule-container {
+                padding: 10px;
+            }
+            
+            .time-cell {
+                width: 120px;
+                height: 50px;
+            }
+            
+            .time-input {
+                font-size: 0.8rem;
+            }
+        }
+
+
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <div class="header">
+                <h1 style="justify-content: center; text-align: center;">Simple Time Life Planner</h1>
+                <p style="justify-content: center; text-align: center;">จัดตารางชีวิตประจำวันแบบง่ายๆ</p>
+            </div>
+
+            
+            <div class="current-time-info">
+                เวลาปัจจุบัน: {{ currentTimeString }}
+            </div>
+
+            
+            <div class="step-container">
+                
+                <div class="step">
+                    <div class="step-title">
+                        <div class="step-number">1</div>
+                        เลือกการแบ่งเวลาใน 24 ชั่วโมง
+                    </div>
+                    <div class="step-content">
+                        <div class="form-group">
+                            <label>แบ่งเป็น:</label>
+                            <select v-model="selectedSections">
+                                <option value="2">2 Sections (12 ชม./Section)</option>
+                                <option value="3">3 Sections (8 ชม./Section)</option>
+                                <option value="4">4 Sections (6 ชม./Section)</option>
+                                <option value="6">6 Sections (4 ชม./Section)</option>
+                                <option value="8">8 Sections (3 ชม./Section)</option>
+                                <option value="12">12 Sections (2 ชม./Section)</option>
+                                <option value="24">24 Sections (1 ชม./Section)</option>
+                            </select>
+                            <button class="btn" @click="generateSchedule">Modify</button>
+                            <button class="btn" @click="clearAll" style="background: #6c757d;">Clear Data</button>
+                        </div>
+                    </div>
+                </div>
+
+            <div class="schedule-container" v-if="sections.length > 0">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th class="time-header">Time / Days</th>
+                            <th class="day-header" v-for="day in days" :key="day.key">
+                                {{ day.name }}<br>
+                                <small>{{ day.date }}</small>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(section, sectionIndex) in sections" :key="'section-' + sectionIndex">
+                            <td class="time-header">
+                                {{ section.timeRange }}<br>
+                                <small>Section {{ sectionIndex + 1 }}</small>
+                            </td>
+                            <td 
+                                v-for="(day, dayIndex) in days" 
+                                :key="'cell-' + dayIndex + '-' + sectionIndex"
+                                class="time-cell"
+                                :class="{ 'current-time': isCurrentTimeSection(dayIndex, sectionIndex) }">
+                                <input 
+                                    type="text"
+                                    class="time-input"
+                                    v-model="schedule[dayIndex + '-' + sectionIndex]"
+                                    :placeholder="isCurrentTimeSection(dayIndex, sectionIndex) ? '____' : '____'"
+                                    @input="saveToStorage"
+                                    maxlength="50">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    currentTime: new Date(),
+                    selectedSections: 8,
+                    sections: [],
+                    schedule: {},
+                    days: []
+                }
+            },
+            computed: {
+                currentTimeString() {
+                    return this.currentTime.toLocaleString('th-TH', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+                },
+                hoursPerSection() {
+                    return 24 / this.selectedSections;
+                }
+            },
+            methods: {
+                generateSchedule() {
+                    this.generateSections();
+                    this.generateDays();
+                    this.loadFromStorage();
+                },
+                generateSections() {
+                    const sections = [];
+                    const hoursPerSection = 24 / this.selectedSections;
+                    
+                    for (let i = 0; i < this.selectedSections; i++) {
+                        const startHour = i * hoursPerSection;
+                        const endHour = (i + 1) * hoursPerSection;
+                        
+                        const startTime = this.formatTime(startHour);
+                        const endTime = endHour === 24 ? '00:00' : this.formatTime(endHour);
+                        
+                        sections.push({
+                            timeRange: `${startTime} - ${endTime}`,
+                            startTime,
+                            endTime,
+                            startHour,
+                            endHour: endHour === 24 ? 0 : endHour
+                        });
+                    }
+                    
+                    this.sections = sections;
+                },
+                formatTime(hour) {
+                    const h = Math.floor(hour);
+                    const m = Math.round((hour % 1) * 60);
+                    return `${h.toString().padStart(2, '0')}.${m.toString().padStart(2, '0')}`;
+                },
+                generateDays() {
+                    const days = [];
+                    const today = new Date();
+                    
+                    for (let i = 0; i < 7; i++) {
+                        const date = new Date(today);
+                        date.setDate(today.getDate() + i);
+                        
+                        const dayNames = ['Sun', 'Mon', 'Tues', 'Wend', 'Thurs', 'Fri', 'Sat'];
+                        
+                        days.push({
+                            key: i,
+                            name: dayNames[date.getDay()],
+                            date: date.toLocaleDateString('th-TH', { 
+                                day: '2-digit', 
+                                month: '2-digit' 
+                            }),
+                            fullDate: date
+                        });
+                    }
+                    
+                    this.days = days;
+                },
+                isCurrentTimeSection(dayIndex, sectionIndex) {
+                    const now = new Date();
+                    const targetDay = this.days[dayIndex];
+                    const section = this.sections[sectionIndex];
+                    
+                    if (!targetDay || !section) return false;
+                    
+                    // ตรวจสอบว่าเป็นวันเดียวกันหรือไม่
+                    if (now.toDateString() !== targetDay.fullDate.toDateString()) {
+                        return false;
+                    }
+                    
+                    const currentHour = now.getHours() + (now.getMinutes() / 60);
+                    let startHour = section.startHour;
+                    let endHour = section.endHour;
+                    
+                    // จัดการกรณีข้ามวัน
+                    if (endHour === 0) endHour = 24;
+                    
+                    return currentHour >= startHour && currentHour < endHour;
+                },
+                clearAll() {
+                    if (confirm('Are you sure to clear data!?')) {
+                        this.schedule = {};
+                        this.saveToStorage();
+                    }
+                },
+                saveToStorage() {
+                    const data = {
+                        schedule: this.schedule,
+                        selectedSections: this.selectedSections,
+                        lastUpdated: new Date().toISOString()
+                    };
+                    localStorage.setItem('simpleTimeSchedule', JSON.stringify(data));
+                },
+                loadFromStorage() {
+                    const saved = localStorage.getItem('simpleTimeSchedule');
+                    if (saved) {
+                        const data = JSON.parse(saved);
+                        this.schedule = data.schedule || {};
+                    }
+                },
+                updateCurrentTime() {
+                    this.currentTime = new Date();
+                }
+            },
+            mounted() {
+                // อัปเดตเวลาทุกวินาที
+                setInterval(this.updateCurrentTime, 1000);
+                
+                // โหลดการตั้งค่าจาก localStorage
+                const saved = localStorage.getItem('simpleTimeSchedule');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.selectedSections = data.selectedSections || 8;
+                }
+                
+                // สร้างตารางเริ่มต้น
+                this.generateSchedule();
+            }
+        }).mount('#app');
+    </script>
+
+</body>
+
+        <!-- Copyright ©2025. All rights reserved. Tawan Pingma -->
+
+</html>
