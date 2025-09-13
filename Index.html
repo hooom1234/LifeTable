@@ -414,7 +414,7 @@
                     
                     if (!targetDay || !section) return false;
                     
-                    // ตรวจสอบว่าเป็นวันเดียวกันหรือไม่
+          
                     if (now.toDateString() !== targetDay.fullDate.toDateString()) {
                         return false;
                     }
@@ -422,8 +422,7 @@
                     const currentHour = now.getHours() + (now.getMinutes() / 60);
                     let startHour = section.startHour;
                     let endHour = section.endHour;
-                    
-                    // จัดการกรณีข้ามวัน
+        
                     if (endHour === 0) endHour = 24;
                     
                     return currentHour >= startHour && currentHour < endHour;
@@ -454,17 +453,15 @@
                 }
             },
             mounted() {
-                // อัปเดตเวลาทุกวินาที
+  
                 setInterval(this.updateCurrentTime, 1000);
-                
-                // โหลดการตั้งค่าจาก localStorage
+     
                 const saved = localStorage.getItem('simpleTimeSchedule');
                 if (saved) {
                     const data = JSON.parse(saved);
                     this.selectedSections = data.selectedSections || 8;
                 }
-                
-                // สร้างตารางเริ่มต้น
+   
                 this.generateSchedule();
             }
         }).mount('#app');
